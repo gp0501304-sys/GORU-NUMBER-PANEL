@@ -29,7 +29,7 @@ async function handleMessage(env,msg) {
   const chat=msg.chat.id, user=msg.from?.id, text=(msg.text||"").trim();
   if(!text) return;
   if(text==="/start" || text==="/help"){
-    return send(env,chat,"<b>GORU NUMBER PANEL</b>\n\n/ranges — Browse available ranges\n/account — My linked account\n/help — Help\n\nChoose a range to view numbers. Requests are sent to the admin for approval.");
+    return send(env,chat,"<b>GORU NUMBER PANEL</b>\n\n/ranges — Browse available ranges\n/mynumbers — My allocated numbers\n/account — My linked account\n/help — Help\n\nChoose a range to view numbers. Requests are sent to the admin for approval.");
   }
   if(text==="/ranges"){
     try {
@@ -39,6 +39,24 @@ async function handleMessage(env,msg) {
       const keyboard=list.slice(0,25).map(x=>[{text:`${field(x,["range_name","name","title","country","range_prefix","prefix"])} · ID ${field(x,["id","range_id"])}`,callback_data:`r:${field(x,["id","range_id"])}`}]);
       return send(env,chat,"<b>Available ranges</b>\nSelect one:",{reply_markup:{inline_keyboard:keyboard}});
     } catch(e){return send(env,chat,"Could not load ranges: "+esc(e.message));}
+  }
+  if(text==="/mynumbers"){
+    try {
+      const link=await env.DB.prepare("SELECT client_id FROM client_links WHERE telegram_id=?").bind(String(user)).first();
+      if(!link) return send(env,chat,"Your Telegram account is not linked yet. Contact the panel admin.");
+      const data=await unix(env,"/v1/numbers?allocation=allocated&page=1&page_size=100");
+      const list=rows(data);
+      const belongsToClient = n => {
+        const a=n?.assigned_client;
+        if(a===null || a===undefined) return false;
+        if(typeof a==="object") return String(a.id ?? a.client_id ?? "")===String(link.client_id);
+        return String(a)===String(link.client_id);
+      };
+      const mine=list.filter(belongsToClient);
+      if(!mine.length) return send(env,chat,"No numbers assigned to your account were found. The API may be returning only available numbers or a different assignment filter.");
+      const lines=mine.slice(0,40).map(n=>`• <b>${esc(field(n,["number","phone_number","msisdn"]))}</b>\n  Range: ${esc(field(n,["range_name","range_id"]))} · ID: ${esc(field(n,["id","number_id"]))} · Status: ${esc(field(n,["status"]))}`);
+      return send(env,chat,`<b>Your allocated numbers</b> (showing ${Math.min(mine.length,40)} of ${mine.length})\n\n`+lines.join("\n\n"));
+    } catch(e){return send(env,chat,"Could not load your allocated numbers: "+esc(e.message));}
   }
   if(text==="/account"){
     const m=await env.DB.prepare("SELECT client_id FROM client_links WHERE telegram_id=?").bind(String(user)).first();
