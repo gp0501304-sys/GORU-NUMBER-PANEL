@@ -1,0 +1,12 @@
+name = "goru-number-panel"
+main = "src/worker.js"
+compatibility_date = "2026-12-09"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "goru-number-panel-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+DEFAULT_PAYMENT_TERM = "monthly"
+CLIENT_PRICE_PER_SMS = "0"
