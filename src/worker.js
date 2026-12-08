@@ -16,7 +16,11 @@ async function unix(env, path, options={}) {
 }
 function rows(data) {
   if(Array.isArray(data)) return data;
-  for(const k of ["items","results","data","ranges","numbers","clients","records"]) if(Array.isArray(data?.[k])) return data[k];
+  if(data?.data && typeof data.data === "object") {
+    const nested = rows(data.data);
+    if(nested.length) return nested;
+  }
+  for(const k of ["items","results","ranges","numbers","clients","records"]) if(Array.isArray(data?.[k])) return data[k];
   return [];
 }
 function field(o, keys) { for(const k of keys) if(o?.[k]!==undefined && o[k]!==null) return o[k]; return "—"; }
@@ -32,7 +36,7 @@ async function handleMessage(env,msg) {
       const data=await unix(env,"/v1/ranges?page=1&page_size=30");
       const list=rows(data);
       if(!list.length) return send(env,chat,"No ranges were returned by UnixSMS.");
-      const keyboard=list.slice(0,25).map(x=>[{text:`${field(x,["name","title","country","prefix"])} · ID ${field(x,["id","range_id"])}`,callback_data:`r:${field(x,["id","range_id"])}`}]);
+      const keyboard=list.slice(0,25).map(x=>[{text:`${field(x,["range_name","name","title","country","range_prefix","prefix"])} · ID ${field(x,["id","range_id"])}`,callback_data:`r:${field(x,["id","range_id"])}`}]);
       return send(env,chat,"<b>Available ranges</b>\nSelect one:",{reply_markup:{inline_keyboard:keyboard}});
     } catch(e){return send(env,chat,"Could not load ranges: "+esc(e.message));}
   }
