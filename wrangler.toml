@@ -5,7 +5,7 @@ compatibility_date = "2026-12-09"
 [[d1_databases]]
 binding = "DB"
 database_name = "goru-number-panel-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "bd55111d-1738-48df-9b81-598332d1806a"
 
 [vars]
 DEFAULT_PAYMENT_TERM = "monthly"
