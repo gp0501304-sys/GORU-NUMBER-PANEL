@@ -1,6 +1,6 @@
 name = "goru-number-panel"
 main = "src/worker.js"
-compatibility_date = "2026-12-09"
+compatibility_date = "2026-12-08"
 
 [[d1_databases]]
 binding = "DB"
