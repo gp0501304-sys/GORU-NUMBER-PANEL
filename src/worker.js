@@ -9,7 +9,7 @@ async function send(env, chat, text, extra={}) {
   return tg(env,"sendMessage",{chat_id:chat,text,parse_mode:"HTML",...extra});
 }
 async function unix(env, path, options={}) {
-  const r = await fetch(API+path,{...options,headers:{"Authorization":`Bearer ${env.UNIXSMS_API_KEY}","content-type":"application/json",...(options.headers||{})}});
+  const r = await fetch(API+path,{...options,headers:{"Authorization":`Bearer ${env.UNIXSMS_API_KEY}`,"content-type":"application/json",...(options.headers||{})}});
   const body=await r.text(); let data; try{data=JSON.parse(body)}catch{data={raw:body}}
   if(!r.ok) throw new Error(`UnixSMS API ${r.status}: ${JSON.stringify(data).slice(0,500)}`);
   return data;
